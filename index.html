@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAISON CENDRÉ — Fumée d'Or | Extrait de Parfum</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23080706'/%3E%3Cpath d='M16 5l9 11-9 11-9-11z' fill='none' stroke='%23c9a46b' stroke-width='2'/%3E%3C/svg%3E" />
+  <meta name="description" content="Fumée d'Or by Maison Cendré, Paris &amp; Grasse. A cinematic extrait de parfum distilled from black saffron, smoked hinoki, Turkish damask rose, and black amber resin." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="progress-rail" id="progress-rail" aria-hidden="true"></div>
+
+  <!-- Minimal Architectural Navigation -->
+  <header class="nav" id="main-nav">
+    <a href="#top" class="nav-brand" id="nav-brand-link" aria-label="Maison Cendré home">
+      <span class="nav-brand-name">Maison Cendré</span>
+      <span class="nav-brand-sub">Paris · Grasse · Prototype</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#manifesto" id="link-manifesto">Manifesto</a>
+      <a href="#olfactory" id="link-olfactory">Olfactory</a>
+      <a href="#flacon" id="link-flacon">The Flacon</a>
+      <a href="#atelier" id="link-atelier">Atelier</a>
+    </nav>
+    <button class="nav-cta" id="btn-nav-reserve" type="button">Request Allocation</button>
+  </header>
+
+  <main id="top">
+    <!-- Hero: Full-Viewport Interactive 3D WebGL Flacon -->
+    <section class="hero" aria-label="Fumée d'Or 3D Flacon Showcase">
+      <div class="stage-wrap">
+        <canvas id="flacon-canvas" aria-label="Interactive 3D crystal perfume bottle"></canvas>
+        <canvas id="mist-canvas" aria-hidden="true"></canvas>
+      </div>
+      <div class="hero-vignette" aria-hidden="true"></div>
+
+      <div class="hero-content">
+        <div class="hero-left">
+          <span class="eyebrow">No. 04 · Harvest MMXXVI</span>
+          <h1 class="hero-title">Fumée <em>d'Or</em></h1>
+          <p class="hero-lead">Memory, distilled to ash and light.</p>
+          <div class="hero-actions">
+            <button class="btn-primary" id="btn-spray" type="button">Test Atomizer</button>
+            <a class="btn-ghost" href="#olfactory" id="btn-explore-notes">Explore Notes</a>
+          </div>
+        </div>
+
+        <div class="hero-center-spacer" aria-hidden="true"></div>
+
+        <div class="hero-right">
+          <blockquote class="hero-quote">
+            “A great perfume does not announce your arrival. It lingers in the silence after you leave the room.”
+            <cite>— Henri Delacroix, Master Perfumer</cite>
+          </blockquote>
+          <div class="hero-edition-meta">
+            <span>Concentration <strong>32% Extrait</strong></span>
+            <span>Edition <strong>0418 / 1,500</strong></span>
+            <span>Volume <strong>100 mL · 3.4 Fl. Oz.</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Prototype Controls Dock -->
+      <div class="stage-dock">
+        <div class="dock-group" role="group" aria-label="Studio lighting mood">
+          <span class="dock-label">Light</span>
+          <button class="dock-btn active" id="mood-chiaroscuro" data-mood="chiaroscuro" type="button">Chiaroscuro</button>
+          <button class="dock-btn" id="mood-twilight" data-mood="twilight" type="button">Twilight Grasse</button>
+          <button class="dock-btn" id="mood-golden" data-mood="golden" type="button">Amber Hour</button>
+        </div>
+
+        <div class="dock-group" role="group" aria-label="Camera angles">
+          <span class="dock-label">View</span>
+          <button class="dock-btn active" id="cam-hero" data-cam="hero" type="button">Hero</button>
+          <button class="dock-btn" id="cam-crown" data-cam="crown" type="button">Crown</button>
+          <button class="dock-btn" id="cam-profile" data-cam="profile" type="button">Profile</button>
+          <button class="dock-btn" id="cam-back" data-cam="back" type="button">Backlight</button>
+        </div>
+
+        <div class="orbit-hint">
+          <span class="orbit-hint-ring" aria-hidden="true"></span>
+          <span>Drag flacon to orbit · 360°</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chapter I: Manifesto -->
+    <section class="chapter manifesto" id="manifesto">
+      <div class="container">
+        <div class="reveal">
+          <span class="chapter-num">I · The Manifesto</span>
+          <div class="manifesto-divider"></div>
+          <p class="manifesto-quote">
+            We macerated the resin for fourteen months in blackened oak until the smoke forgot how to burn, and <em>learned how to stay.</em>
+          </p>
+          <p class="manifesto-attr">Maison Cendré · Founded Grasse, 1928 · Hypothetical Concept</p>
+        </div>
+
+        <div class="manifesto-columns reveal">
+          <div>
+            <p class="manifesto-stat-label">Pure Oil Yield</p>
+            <p class="manifesto-stat-val">32%</p>
+            <p class="manifesto-stat-copy">An uncompromising extrait de parfum concentration, cold-filtered for forty-two days without synthetic dye or stabilizer.</p>
+          </div>
+          <div>
+            <p class="manifesto-stat-label">Vessel Weight</p>
+            <p class="manifesto-stat-val">815 g</p>
+            <p class="manifesto-stat-copy">Heavy hand-blown optical flint crystal anchored by a solid CNC-milled blackened bronze magnetic cap.</p>
+          </div>
+          <div>
+            <p class="manifesto-stat-label">Annual Pressing</p>
+            <p class="manifesto-stat-val">1,500</p>
+            <p class="manifesto-stat-copy">Individually hand-numbered flacons bottled once each autumn in our timbered Grasse cellar.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Full-Bleed Campaign Study -->
+    <section class="campaign-band" aria-label="Campaign photography study">
+      <div class="campaign-frame">
+        <img src="assets/hero_flacon.jpg" alt="Fumée d'Or architectural amber crystal flacon resting on wet volcanic basalt slate surrounded by incense smoke" loading="lazy" />
+        <div class="campaign-overlay">
+          <div class="campaign-caption reveal">
+            <span class="eyebrow">Campaign Study · 01</span>
+            <p>“Fire leaves only two honest things behind: a dark stone, and gold.”</p>
+            <span class="campaign-tag">85mm Medium Format · Obsidian Slate &amp; Olibanum</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chapter II: Olfactory Architecture -->
+    <section class="chapter notes-section" id="olfactory">
+      <div class="container">
+        <div class="chapter-head reveal">
+          <div>
+            <span class="chapter-num">II · Olfactory Architecture</span>
+            <h2 class="chapter-title">Three Acts of <em>Smoke &amp; Skin</em></h2>
+          </div>
+          <span class="chapter-num">24-Hour Drydown Curve</span>
+        </div>
+
+        <div class="notes-grid">
+          <div class="notes-media reveal">
+            <img src="assets/macro_ingredients.jpg" alt="Macro still life of crimson saffron threads, translucent amber resin tear, charred hinoki wood with smoke, dark damask rose petal, and cracked cardamom pod on matte black slate" loading="lazy" />
+            <div class="notes-media-caption">
+              <span>Raw Absolutes · Autumn Harvest</span>
+              <span>Grasse &amp; Isparta</span>
+            </div>
+          </div>
+
+          <div class="reveal">
+            <div class="notes-tabs" role="tablist" aria-label="Fragrance pyramid tiers">
+              <button class="note-tab active" role="tab" id="tab-top" aria-selected="true" data-tier="top" type="button">01 · Top Notes</button>
+              <button class="note-tab" role="tab" id="tab-heart" aria-selected="false" data-tier="heart" type="button">02 · Heart Notes</button>
+              <button class="note-tab" role="tab" id="tab-base" aria-selected="false" data-tier="base" type="button">03 · Base Notes</button>
+            </div>
+            <div id="note-panel" role="tabpanel" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chapter III: Flacon Craftsmanship -->
+    <section class="chapter" id="flacon">
+      <div class="container">
+        <div class="chapter-head reveal">
+          <div>
+            <span class="chapter-num">III · The Vessel</span>
+            <h2 class="chapter-title">Architecture in <em>Flint Crystal</em></h2>
+          </div>
+          <span class="chapter-num">Tolerances ±0.04 mm</span>
+        </div>
+
+        <div class="craft-grid">
+          <div class="craft-specs reveal">
+            <div class="spec-row">
+              <span class="spec-key">Monolith</span>
+              <span class="spec-val">Optical Flint Glass
+                <span class="spec-detail">620 g empty vessel with a 19 mm punted base engineered to refract warm amber light across flat surfaces.</span>
+              </span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-key">Crown</span>
+              <span class="spec-val">Blackened Bronze Cap
+                <span class="spec-detail">195 g solid billet turned with 44 precision vertical flutes, hand-patinated, and sealed with a silent neodymium detent.</span>
+              </span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-key">Collar</span>
+              <span class="spec-val">Brushed Champagne Brass
+                <span class="spec-detail">Micro-mist French pump crimped seamlessly inside a satin-turned collar for a weightless, cloud-fine atomization.</span>
+              </span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-key">Plaque</span>
+              <span class="spec-val">Cotton Stock &amp; 22k Foil
+                <span class="spec-detail">Deep obsidian dyed paper pressed in a recessed chamfer and hot-stamped in warm pale gold.</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="craft-media reveal">
+            <img src="assets/craft_monolith.jpg" alt="Extreme macro photograph of fluted blackened bronze perfume cap, brushed champagne gold collar, and beveled amber optical crystal shoulder" loading="lazy" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chapter IV: Grasse Atelier & Voices -->
+    <section class="chapter atelier-section" id="atelier">
+      <div class="container">
+        <div class="chapter-head reveal">
+          <div>
+            <span class="chapter-num">IV · The Atelier</span>
+            <h2 class="chapter-title">Quietly Composed in <em>Grasse</em></h2>
+          </div>
+          <span class="chapter-num">Rue des Parfumeurs · Twilight</span>
+        </div>
+
+        <div class="atelier-hero reveal">
+          <img src="assets/mood_atelier.jpg" alt="Historic candlelit dark timber perfumery organ atelier in Grasse with rows of amber apothecary vials and linen blotter strips" loading="lazy" />
+        </div>
+
+        <div class="atelier-quotes reveal">
+          <figure class="editorial-card">
+            <blockquote>“Restraint is the rarest raw material in modern perfumery. When you strip away the sweet noise, amber finally learns to whisper.”</blockquote>
+            <figcaption>Camille Laurent — Creative Director, Paris</figcaption>
+          </figure>
+          <figure class="editorial-card">
+            <blockquote>“At hour eight, the saffron recedes into dark hinoki smoke and cool skin warmth. It smells like an old library after rain.”</blockquote>
+            <figcaption>Revue Olfactive — Edition d'Automne</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chapter V: Private Allocation & Live Engraving -->
+    <section class="chapter allocation" id="reserve">
+      <div class="container reveal">
+        <span class="eyebrow" style="justify-content: center; margin-bottom: 20px;">Final Pressing · Autumn</span>
+        <h2 class="allocation-title">Claim Your <em>Flacon</em></h2>
+        <p class="allocation-sub">
+          Preview your bespoke gold-foil dedication directly onto the live 3D bottle above, then request a private numbered allocation.
+        </p>
+
+        <div class="engrave-box">
+          <label class="engrave-label" for="engrave-input">Live Bottle Label Engraving Preview (Up to 12 chars)</label>
+          <div class="engrave-row">
+            <input class="engrave-input" id="engrave-input" type="text" maxlength="12" placeholder="e.g. A.V. 1928" autocomplete="off" />
+            <button class="btn-ghost" id="btn-apply-engrave" type="button">Apply to 3D</button>
+          </div>
+          <p class="engrave-hint">Updates the embossed matte-black &amp; gold plaque on the real-time WebGL flacon at the top of the page.</p>
+        </div>
+
+        <p class="price-line">100 mL Extrait de Parfum <span>€ 380</span></p>
+        <button class="btn-primary" id="btn-open-modal" type="button">Request Private Allocation</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>© Maison Cendré — Hypothetical Concept Prototype</span>
+    <span>Fumée d'Or · No. 04 Extrait de Parfum</span>
+    <span>Paris · Grasse</span>
+  </footer>
+
+  <!-- Private Allocation Modal -->
+  <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <button class="modal-close" id="modal-close" type="button" aria-label="Close reservation dialog">&times;</button>
+      <span class="eyebrow" style="margin-bottom: 14px;">Concierge</span>
+      <h3 id="modal-title">Private Allocation</h3>
+      <p>Enter your details to register interest for a hand-numbered 100 mL flacon from the MMXXVI pressing.</p>
+      <form id="reserve-form">
+        <div class="modal-field">
+          <label for="res-name">Full Name</label>
+          <input id="res-name" type="text" placeholder="Elena Vance" required />
+        </div>
+        <div class="modal-field">
+          <label for="res-email">Email Address</label>
+          <input id="res-email" type="email" placeholder="elena@atelier.example" required />
+        </div>
+        <div class="modal-field">
+          <label for="res-engrave">Engraving Inscription</label>
+          <input id="res-engrave" type="text" maxlength="12" placeholder="Optional" />
+        </div>
+        <button class="btn-primary" style="width: 100%;" id="btn-submit-reserve" type="submit">Confirm Prototype Request</button>
+      </form>
+      <div class="modal-confirm" id="modal-confirm">
+        Allocation #0419 reserved in this concept preview. No payment or transmission occurred.
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="scene3d.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
