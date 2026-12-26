@@ -1,12 +1,18 @@
 /* ==========================================================================
-   MAISON CENDRÉ — Real-Time WebGL SDF Raymarched Flacon Engine (v2 Polished)
+   MAISON CENDRÉ — Real-Time WebGL Photorealistic Flacon Engine (v3)
+   Matched to Campaign Study 01 (hero_flacon.jpg) optical physics & studio art.
    Pure vanilla WebGL (zero external CDNs).
-   Improvements from visual QA:
-   - Wide cinematic 45mm editorial framing (full cap + wet slate + caustics visible)
-   - Deep dark high-contrast optical flint crystal & rich cognac-mahogany liquid
-   - Exact 3D->2D nozzle projection for pressurized atomizer mist burst
-   - Safe pow() guards & IntersectionObserver offscreen pause/resume
-   - Larger, razor-sharp embossed gold-foil typography for wide hero readability
+   Upgrades in v3:
+   - True multi-bounce flint crystal glass (colorless clear walls, crisp
+     white/silver Fresnel edges, dark optical contrast, heavy 19mm punt)
+   - Deep espresso-cognac Beer-Lambert liquid with fiery honey-gold inner
+     corner reflections & razor-thin realistic meniscus (no opaque white bar)
+   - Curved internal translucent glass dip-tube emerging from pump stem
+   - Sculpted 3D wet volcanic basalt slate slab with fractured edge, mirror
+     puddles, glistening water droplets, tight contact AO & focused amber caustics
+   - Mottled dark obsidian studio canvas & delicate curling silver incense smoke
+   - Refined 48-flute aged satin blackened-bronze cap & low antique brass collar
+   - Tactile pebbled matte-black cotton plaque with thin gold-foil double border
    ========================================================================== */
 
 (function (global) {
@@ -15,45 +21,45 @@
   const MOODS = {
     chiaroscuro: {
       name: 'Chiaroscuro',
-      keyColor: [1.0, 0.78, 0.44],
-      keyDir: [-0.62, 0.70, 0.56],
-      rimColor: [1.0, 0.70, 0.34],
-      rimDir: [0.80, 0.42, -0.58],
-      fillColor: [0.06, 0.05, 0.04],
-      bgTop: [0.022, 0.017, 0.013],
-      bgBottom: [0.005, 0.004, 0.004],
-      glowColor: [0.28, 0.14, 0.04],
-      fogColor: [0.40, 0.33, 0.25],
-      absorption: [0.74, 2.35, 6.20],
-      exposure: 1.06,
+      keyColor: [1.0, 0.87, 0.68],
+      keyDir: [-0.62, 0.66, 0.56],
+      rimColor: [1.0, 0.82, 0.58],
+      rimDir: [0.84, 0.42, -0.46],
+      fillColor: [0.055, 0.048, 0.042],
+      bgTop: [0.032, 0.026, 0.021],
+      bgBottom: [0.006, 0.005, 0.004],
+      glowColor: [0.22, 0.12, 0.04],
+      fogColor: [0.70, 0.72, 0.75],
+      absorption: [0.78, 2.55, 7.60],
+      exposure: 1.12,
     },
     twilight: {
       name: 'Twilight Grasse',
-      keyColor: [0.60, 0.74, 0.96],
-      keyDir: [-0.72, 0.65, 0.48],
-      rimColor: [1.0, 0.64, 0.28],
-      rimDir: [0.82, 0.36, -0.54],
-      fillColor: [0.07, 0.09, 0.14],
-      bgTop: [0.028, 0.038, 0.062],
-      bgBottom: [0.008, 0.011, 0.018],
-      glowColor: [0.30, 0.18, 0.08],
-      fogColor: [0.44, 0.50, 0.64],
-      absorption: [0.58, 1.92, 4.95],
-      exposure: 1.14,
+      keyColor: [0.74, 0.84, 1.0],
+      keyDir: [-0.70, 0.64, 0.50],
+      rimColor: [1.0, 0.72, 0.38],
+      rimDir: [0.84, 0.38, -0.48],
+      fillColor: [0.055, 0.072, 0.11],
+      bgTop: [0.024, 0.032, 0.052],
+      bgBottom: [0.005, 0.007, 0.012],
+      glowColor: [0.20, 0.13, 0.07],
+      fogColor: [0.64, 0.70, 0.82],
+      absorption: [0.68, 2.25, 6.40],
+      exposure: 1.15,
     },
     golden: {
       name: 'Amber Hour',
-      keyColor: [1.0, 0.72, 0.32],
-      keyDir: [0.50, 0.34, -0.82],
-      rimColor: [1.0, 0.85, 0.56],
-      rimDir: [-0.66, 0.62, 0.54],
-      fillColor: [0.16, 0.10, 0.05],
-      bgTop: [0.092, 0.052, 0.022],
-      bgBottom: [0.020, 0.012, 0.006],
-      glowColor: [0.76, 0.38, 0.10],
-      fogColor: [0.78, 0.52, 0.26],
-      absorption: [0.48, 1.72, 4.85],
-      exposure: 1.16,
+      keyColor: [1.0, 0.76, 0.40],
+      keyDir: [0.54, 0.38, -0.78],
+      rimColor: [1.0, 0.90, 0.68],
+      rimDir: [-0.66, 0.60, 0.54],
+      fillColor: [0.12, 0.075, 0.036],
+      bgTop: [0.068, 0.038, 0.018],
+      bgBottom: [0.012, 0.008, 0.004],
+      glowColor: [0.52, 0.25, 0.06],
+      fogColor: [0.82, 0.68, 0.48],
+      absorption: [0.62, 2.05, 6.20],
+      exposure: 1.18,
     },
   };
 
@@ -65,61 +71,47 @@
     const engraving = (opts.engraving || '').trim().toUpperCase();
 
     const w = 1024;
-    const h = 670;
+    const h = 680;
     const canvas = document.createElement('canvas');
     canvas.width = w;
     canvas.height = h;
     const ctx = canvas.getContext('2d');
 
-    ctx.fillStyle = '#0b0907';
+    // Deep obsidian tactile cotton paper stock
+    ctx.fillStyle = '#090807';
     ctx.fillRect(0, 0, w, h);
 
-    for (let i = 0; i < 6000; i++) {
+    // Subtle organic matte paper grain
+    for (let i = 0; i < 8500; i++) {
       const x = Math.random() * w;
       const y = Math.random() * h;
-      const a = 0.012 + Math.random() * 0.026;
-      const light = Math.random() > 0.45 ? 255 : 185;
-      ctx.fillStyle = `rgba(${light}, ${light - 12}, ${light - 28}, ${a})`;
-      ctx.fillRect(x, y, 1 + Math.random() * 2.5, 1);
+      const a = 0.010 + Math.random() * 0.025;
+      const tone = Math.random() > 0.5 ? 240 : 120;
+      ctx.fillStyle = `rgba(${tone}, ${tone - 8}, ${tone - 18}, ${a})`;
+      ctx.fillRect(x, y, 1 + Math.random() * 1.8, 1 + Math.random() * 1.4);
     }
 
-    const vig = ctx.createRadialGradient(w * 0.5, h * 0.46, 80, w * 0.5, h * 0.5, w * 0.62);
-    vig.addColorStop(0, 'rgba(36, 28, 20, 0.30)');
-    vig.addColorStop(1, 'rgba(2, 2, 1, 0.62)');
+    const vig = ctx.createRadialGradient(w * 0.5, h * 0.45, 70, w * 0.5, h * 0.5, w * 0.64);
+    vig.addColorStop(0, 'rgba(26, 22, 18, 0.22)');
+    vig.addColorStop(1, 'rgba(2, 2, 1, 0.58)');
     ctx.fillStyle = vig;
     ctx.fillRect(0, 0, w, h);
 
+    // Delicate brushed warm-gold foil border (matching Campaign Study 1)
     const goldGrad = ctx.createLinearGradient(0, 0, w, h);
-    goldGrad.addColorStop(0.0, '#cfa560');
-    goldGrad.addColorStop(0.32, '#f5daa5');
-    goldGrad.addColorStop(0.55, '#be8e48');
-    goldGrad.addColorStop(0.80, '#ecc989');
-    goldGrad.addColorStop(1.0, '#b38642');
+    goldGrad.addColorStop(0.0, '#c29752');
+    goldGrad.addColorStop(0.32, '#f0d297');
+    goldGrad.addColorStop(0.56, '#b1813c');
+    goldGrad.addColorStop(0.82, '#e6c17d');
+    goldGrad.addColorStop(1.0, '#a67b3a');
 
     ctx.strokeStyle = goldGrad;
-    ctx.lineWidth = 6;
+    ctx.lineWidth = 4.5;
     ctx.strokeRect(26, 26, w - 52, h - 52);
 
-    ctx.strokeStyle = 'rgba(226, 188, 120, 0.68)';
-    ctx.lineWidth = 2.2;
-    ctx.strokeRect(46, 46, w - 92, h - 92);
-
-    const c = 26;
-    ctx.strokeStyle = goldGrad;
-    ctx.lineWidth = 3.2;
-    const corners = [
-      [46, 46, 1, 1],
-      [w - 46, 46, -1, 1],
-      [46, h - 46, 1, -1],
-      [w - 46, h - 46, -1, -1],
-    ];
-    corners.forEach(([cx, cy, dx, dy]) => {
-      ctx.beginPath();
-      ctx.moveTo(cx, cy + dy * c);
-      ctx.lineTo(cx, cy);
-      ctx.lineTo(cx + dx * c, cy);
-      ctx.stroke();
-    });
+    ctx.strokeStyle = 'rgba(220, 180, 108, 0.55)';
+    ctx.lineWidth = 1.6;
+    ctx.strokeRect(42, 42, w - 84, h - 84);
 
     function drawTrackedText(text, x, y, tracking, font, color) {
       ctx.font = font;
@@ -143,42 +135,42 @@
     const serif = "'Didot', 'Bodoni MT', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif";
     const sans = "'Helvetica Neue', Arial, sans-serif";
 
-    drawTrackedText('MAISON CENDRÉ', w / 2, 132, 16, `600 36px ${sans}`, goldGrad);
+    drawTrackedText('MAISON CENDRÉ', w / 2, 134, 16, `600 36px ${sans}`, goldGrad);
 
-    ctx.strokeStyle = 'rgba(232, 196, 130, 0.85)';
-    ctx.lineWidth = 2.2;
+    ctx.strokeStyle = 'rgba(226, 188, 118, 0.72)';
+    ctx.lineWidth = 1.8;
     ctx.beginPath();
-    ctx.moveTo(w / 2 - 160, 188);
-    ctx.lineTo(w / 2 - 22, 188);
-    ctx.moveTo(w / 2 + 22, 188);
-    ctx.lineTo(w / 2 + 160, 188);
+    ctx.moveTo(w / 2 - 150, 188);
+    ctx.lineTo(w / 2 - 20, 188);
+    ctx.moveTo(w / 2 + 20, 188);
+    ctx.lineTo(w / 2 + 150, 188);
     ctx.stroke();
     ctx.fillStyle = goldGrad;
     ctx.beginPath();
-    ctx.moveTo(w / 2, 178);
-    ctx.lineTo(w / 2 + 10, 188);
-    ctx.lineTo(w / 2, 198);
-    ctx.lineTo(w / 2 - 10, 188);
+    ctx.moveTo(w / 2, 179);
+    ctx.lineTo(w / 2 + 9, 188);
+    ctx.lineTo(w / 2, 197);
+    ctx.lineTo(w / 2 - 9, 188);
     ctx.closePath();
     ctx.fill();
 
-    drawTrackedText(number, w / 2, 244, 15, `600 34px ${sans}`, '#ebd09a');
-    drawTrackedText(title, w / 2, 348, 8, `400 116px ${serif}`, goldGrad);
-    drawTrackedText(edition, w / 2, 446, 11, `600 30px ${sans}`, '#f2e6cf');
+    drawTrackedText(number, w / 2, 246, 15, `600 34px ${sans}`, '#e8ca90');
+    drawTrackedText(title, w / 2, 354, 8, `400 116px ${serif}`, goldGrad);
+    drawTrackedText(edition, w / 2, 452, 12, `600 29px ${sans}`, '#f0e3cb');
 
-    ctx.strokeStyle = 'rgba(226, 188, 120, 0.48)';
-    ctx.lineWidth = 2.0;
+    ctx.strokeStyle = 'rgba(220, 180, 108, 0.42)';
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.moveTo(w / 2 - 210, 502);
-    ctx.lineTo(w / 2 + 210, 502);
+    ctx.moveTo(w / 2 - 200, 508);
+    ctx.lineTo(w / 2 + 200, 508);
     ctx.stroke();
 
     if (engraving) {
-      drawTrackedText(`BESPOKE · ${engraving}`, w / 2, 548, 9, `600 29px ${sans}`, '#fae0aa');
-      drawTrackedText('100 ML · 3.4 FL. OZ. · PARIS', w / 2, 596, 8, `500 24px ${sans}`, 'rgba(235, 214, 178, 0.94)');
+      drawTrackedText(`BESPOKE · ${engraving}`, w / 2, 554, 9, `600 28px ${sans}`, '#f8dda5');
+      drawTrackedText('100 ML · 3.4 FL. OZ. · PARIS', w / 2, 604, 8, `500 24px ${sans}`, 'rgba(232, 210, 172, 0.94)');
     } else {
-      drawTrackedText('100 ML · 3.4 FL. OZ. · 32% VOL.', w / 2, 546, 6, `500 26px ${sans}`, 'rgba(238, 218, 184, 0.95)');
-      drawTrackedText('PARIS · GRASSE', w / 2, 596, 14, `600 27px ${sans}`, '#e0b974');
+      drawTrackedText('100 ML · 3.4 FL. OZ. · 32% VOL.', w / 2, 552, 6, `500 25px ${sans}`, 'rgba(234, 212, 174, 0.95)');
+      drawTrackedText('PARIS · GRASSE', w / 2, 604, 14, `600 26px ${sans}`, '#dcb36c');
     }
 
     return canvas;
@@ -248,7 +240,19 @@
       mat2 rot = mat2(0.80, -0.60, 0.60, 0.80);
       for (int i = 0; i < 4; i++) {
         v += a * noise2(p);
-        p = rot * p * 2.04;
+        p = rot * p * 2.05;
+        a *= 0.5;
+      }
+      return v;
+    }
+
+    float fbm5(vec2 p) {
+      float v = 0.0;
+      float a = 0.5;
+      mat2 rot = mat2(0.80, -0.60, 0.60, 0.80);
+      for (int i = 0; i < 5; i++) {
+        v += a * noise2(p);
+        p = rot * p * 2.07;
         a *= 0.5;
       }
       return v;
@@ -274,39 +278,60 @@
       return vec2(max(max(tmin.x, tmin.y), tmin.z), min(min(tmax.x, tmax.y), tmax.z));
     }
 
+    // Architectural flint crystal monolith matching hero_flacon.jpg proportions
     float sdBottleGlass(vec3 p) {
-      vec3 bp = p - vec3(0.0, -0.14, 0.0);
-      float body = sdRoundBox(bp, vec3(0.815, 0.745, 0.40), 0.068);
-      float shoulder = sdRoundBox(p - vec3(0.0, 0.625, 0.0), vec3(0.75, 0.055, 0.34), 0.03);
-      return min(body, shoulder);
+      vec3 bp = p - vec3(0.0, -0.10, 0.0);
+      // Outer glass body with crisp chamfered beveled edges
+      float body = sdRoundBox(bp, vec3(0.84, 0.80, 0.425), 0.056);
+      // Subtle top optical shoulder terrace
+      float shoulder = sdRoundBox(p - vec3(0.0, 0.695, 0.0), vec3(0.76, 0.052, 0.355), 0.026);
+      // Subtle recessed glass neck base beneath bronze collar
+      float neck = sdCappedCylinder(p - vec3(0.0, 0.74, 0.0), 0.045, 0.32);
+      return min(min(body, shoulder), neck);
     }
 
+    // Recessed matte-black label plaque with thin bezel
     float sdLabelPlaque(vec3 p) {
-      return sdRoundBox(p - vec3(0.0, -0.13, 0.464), vec3(0.545, 0.352, 0.014), 0.012);
+      return sdRoundBox(p - vec3(0.0, -0.06, 0.476), vec3(0.585, 0.39, 0.013), 0.010);
     }
 
+    // Low-profile aged bronze collar matching hero_flacon.jpg
     float sdCollar(vec3 p) {
-      return sdCappedCylinder(p - vec3(0.0, 0.785, 0.0), 0.115, 0.258);
+      float mainC = sdCappedCylinder(p - vec3(0.0, 0.825, 0.0), 0.088, 0.292);
+      float lip = sdCappedCylinder(p - vec3(0.0, 0.745, 0.0), 0.018, 0.312);
+      return min(mainC, lip);
     }
 
+    // Brushed champagne-gold atomizer nozzle revealed when cap lifts
     float sdNozzle(vec3 p) {
-      return sdCappedCylinder(p - vec3(0.0, 1.02, 0.0), 0.135, 0.148);
+      return sdCappedCylinder(p - vec3(0.0, 1.045, 0.0), 0.145, 0.155);
     }
 
+    // Heavy satin-patinated 48-flute blackened-bronze magnetic cap
     float sdCap(vec3 p) {
-      float liftY = uCapLift * 0.62;
-      vec3 cp = p - vec3(0.0, 1.255 + liftY, 0.0);
+      float liftY = uCapLift * 0.64;
+      vec3 cp = p - vec3(0.0, 1.29 + liftY, 0.0);
       float r = length(cp.xz);
       float ang = atan(cp.z, cp.x);
-      float fluteZone = smoothstep(0.325, 0.285, abs(cp.y));
-      float flute = cos(ang * 44.0) * 0.0135 * fluteZone;
-      float botBevel = smoothstep(-0.37, -0.30, cp.y);
-      float topBevel = smoothstep(0.37, 0.31, cp.y);
-      float capR = mix(0.382, 0.416, botBevel * topBevel) - flute;
-      vec2 d = vec2(r - capR, abs(cp.y) - 0.365);
+      float fluteZone = smoothstep(0.355, 0.315, abs(cp.y));
+      float flute = cos(ang * 48.0) * 0.0135 * fluteZone;
+      float botBevel = smoothstep(-0.405, -0.34, cp.y);
+      float topBevel = smoothstep(0.405, 0.345, cp.y);
+      float capR = mix(0.402, 0.432, botBevel * topBevel) - flute;
+      vec2 d = vec2(r - capR, abs(cp.y) - 0.395);
       float mainCyl = (min(max(d.x, d.y), 0.0) + length(max(d, 0.0))) * 0.72;
-      float ring = sdCappedCylinder(cp - vec3(0.0, -0.368, 0.0), 0.016, 0.355);
+      float ring = sdCappedCylinder(cp - vec3(0.0, -0.398, 0.0), 0.016, 0.382);
       return min(mainCyl, ring);
+    }
+
+    // Sculpted volcanic basalt slate slab resting beneath the bottle
+    float sdSlateSlab(vec3 p) {
+      float edgeWarp = (fbm(p.xz * 1.15 + vec2(3.1, -1.7)) - 0.5) * 0.18;
+      float surfRelief = (fbm(p.xz * 1.9 + vec2(-0.8, 2.4)) - 0.5) * 0.032;
+      float baseBox = sdRoundBox(p - vec3(0.0, -1.16 + surfRelief, 0.05), vec3(2.85 + edgeWarp, 0.21, 1.55 + edgeWarp * 0.7), 0.055);
+      // Slight layered sedimentary edge chipping along front face
+      float layerCut = sin(p.y * 42.0 + fbm(p.xz * 4.0) * 3.0) * 0.008;
+      return baseBox + layerCut * smoothstep(0.0, 0.2, abs(p.z) - 1.32);
     }
 
     vec2 mapBottle(vec3 p) {
@@ -325,7 +350,7 @@
     }
 
     vec3 calcNormal(vec3 p) {
-      const vec2 e = vec2(0.0018, -0.0018);
+      const vec2 e = vec2(0.0016, -0.0016);
       return normalize(
         e.xyy * mapBottle(p + e.xyy).x +
         e.yyx * mapBottle(p + e.yyx).x +
@@ -334,144 +359,259 @@
       );
     }
 
-    // High-contrast dark studio environment with narrow softbox light strips
+    // Distance to smooth curved inner optical glass dip-tube
+    float distToDipTube(vec3 p) {
+      float t = clamp((0.68 - p.y) / 1.38, 0.0, 1.0);
+      vec3 curvePos = vec3(
+        mix(0.0, 0.44, t * t * 0.92 + t * 0.08),
+        mix(0.68, -0.70, t),
+        mix(0.0, -0.07, t)
+      );
+      return length(p - curvePos) - 0.017;
+    }
+
+    // High-contrast Hasselblad softbox studio environment
+    // Dark voids between crisp narrow bright neutral-white softbox strips!
     vec3 sampleStudioEnv(vec3 d) {
       float up = clamp(d.y * 0.5 + 0.5, 0.0, 1.0);
-      vec3 env = mix(uBgBottom * 0.55, uBgTop * 0.95, smoothstep(0.18, 0.92, up));
+      vec3 env = mix(uBgBottom * 0.5, uBgTop * 0.72, smoothstep(0.18, 0.90, up));
 
-      // Warm central backlight flag behind the bottle (gives golden core translucency)
-      float backGlow = safePow(max(dot(d, normalize(vec3(0.0, 0.04, -1.0))), 0.0), 4.5);
-      env += uGlowColor * backGlow * 1.15;
+      // Crisp left overhead key strip (gives white optical crystal rim!)
+      float stripL = smoothstep(0.07, 0.008, abs(d.x + 0.78)) * smoothstep(-0.35, 0.12, d.y) * smoothstep(0.90, 0.45, d.y);
+      env += mix(vec3(1.0), uKeyColor, 0.35) * stripL * 2.55 * step(-0.3, d.z);
 
-      // Narrow vertical studio strip lights (crisp glass reflections, dark voids between!)
-      float stripL = smoothstep(0.055, 0.006, abs(d.x + 0.72)) * smoothstep(-0.35, 0.15, d.y) * smoothstep(0.88, 0.52, d.y);
-      env += uKeyColor * stripL * 1.85 * step(-0.25, d.z);
+      // Razor-thin right vertical edge reflector (iconic white right crystal line in hero_flacon.jpg)
+      float stripR = smoothstep(0.036, 0.004, abs(d.x - 0.86)) * smoothstep(-0.55, 0.08, d.y) * smoothstep(0.84, 0.38, d.y);
+      env += mix(vec3(1.0), uRimColor, 0.25) * stripR * 2.85;
 
-      float stripR = smoothstep(0.042, 0.005, abs(d.x - 0.80)) * smoothstep(-0.42, 0.12, d.y) * smoothstep(0.82, 0.42, d.y);
-      env += uRimColor * stripR * 2.15;
+      // Overhead crisp narrow softbox bar
+      float topBar = smoothstep(0.14, 0.02, abs(d.z - 0.12)) * smoothstep(0.68, 0.94, d.y);
+      env += mix(vec3(1.0), uKeyColor, 0.25) * topBar * 1.95;
 
-      // Thin secondary shoulder accent glint
-      float topBox = safePow(max(dot(d, normalize(vec3(-0.22, 0.95, 0.18))), 0.0), 26.0);
-      env += uKeyColor * topBox * 1.45;
+      // Small warm backlight spot right behind liquid core
+      float backGlow = safePow(max(dot(d, normalize(vec3(-0.08, 0.06, -1.0))), 0.0), 5.5);
+      env += vec3(1.0, 0.52, 0.14) * backGlow * 0.88;
 
-      // Subtle horizon reflection
-      float horizon = exp(-abs(d.y + 0.08) * 18.0);
-      env += uGlowColor * horizon * 0.25;
-
-      env += uKeyColor * safePow(max(dot(d, normalize(uKeyDir)), 0.0), 48.0) * 1.8;
-      env += uRimColor * safePow(max(dot(d, normalize(uRimDir)), 0.0), 42.0) * 1.5;
+      // Sharp directional key & rim pinpoints
+      env += mix(vec3(1.0), uKeyColor, 0.30) * safePow(max(dot(d, normalize(uKeyDir)), 0.0), 64.0) * 2.2;
+      env += mix(vec3(1.0), uRimColor, 0.28) * safePow(max(dot(d, normalize(uRimDir)), 0.0), 52.0) * 1.9;
 
       return env;
     }
 
-    float rayDipTube(vec3 ro, vec3 rd) {
-      vec3 a = vec3(0.0, 0.65, 0.0);
-      vec3 b = vec3(0.42, -0.68, -0.10);
-      vec3 ba = b - a;
-      vec3 oa = ro - a;
-      float baba = dot(ba, ba);
-      float bard = dot(ba, rd);
-      float baoa = dot(ba, oa);
-      float rdoa = dot(rd, oa);
-      float denom = baba - bard * bard;
-      if (abs(denom) < 1e-4) return -1.0;
-      float t = (baba * rdoa - baoa * bard) / (-denom);
-      if (t < 0.0) return -1.0;
-      float s = (baoa + t * bard) / baba;
-      if (s < 0.0 || s > 1.0) return -1.0;
-      vec3 pLine = a + ba * s;
-      vec3 pRay = ro + rd * t;
-      float dist = length(pRay - pLine);
-      return (dist < 0.017) ? dist : -1.0;
-    }
-
+    // Mottled obsidian studio canvas + delicate curling silver incense smoke ribbons
     vec3 renderBackground(vec2 screenUv, vec3 rd) {
-      float vig = length((screenUv - vec2(0.5, 0.46)) * vec2(1.05, 1.25));
-      vec3 col = mix(uBgTop * 1.15, uBgBottom, smoothstep(0.0, 1.15, vig));
+      float vig = length((screenUv - vec2(0.50, 0.48)) * vec2(0.95, 1.25));
+      float canvasTex = fbm5(screenUv * vec2(3.8, 2.6) + vec2(1.4, -0.7));
+      vec3 darkBase = mix(uBgTop * (0.72 + 0.72 * canvasTex), uBgBottom, smoothstep(0.0, 1.12, vig));
+      vec3 col = darkBase;
 
-      // Diagonal studio spotlight shaft
-      float shaftCoord = (screenUv.x - 0.40) * 0.80 + (screenUv.y - 0.66) * 0.60;
-      float shaft = exp(-shaftCoord * shaftCoord * 16.0) * smoothstep(0.0, 0.9, screenUv.y);
-      col += uKeyColor * shaft * (0.08 + uSprayFlash * 0.05);
+      // Subtle warm atmospheric falloff directly behind the flacon
+      float behind = exp(-dot((screenUv - vec2(0.50, 0.48)) * vec2(1.2, 1.0), (screenUv - vec2(0.50, 0.48)) * vec2(1.2, 1.0)) * 7.8);
+      col += uGlowColor * behind * (0.58 + uSprayFlash * 0.16);
 
-      // Soft moody warm halo behind flacon silhouette
-      float behind = exp(-dot(screenUv - vec2(0.5, 0.48), screenUv - vec2(0.5, 0.48)) * 9.5);
-      col += uGlowColor * behind * 0.42;
+      // Delicate curling silver-grey incense smoke ribbons rising behind the right shoulder
+      float t = uTime * 0.085;
+      vec2 sp = vec2((screenUv.x - 0.585) * 4.2, (screenUv.y - 0.18) * 3.1);
+      float sway1 = sin(sp.y * 2.3 - t * 2.2) * 0.18 + sin(sp.y * 4.1 + t * 1.4) * 0.06;
+      float warp = fbm(vec2(sp.x * 1.4 + sway1, sp.y * 1.3 - t * 1.6));
 
-      // Curling translucent incense smoke wisps
-      float t = uTime * 0.095;
-      vec2 sp = vec2((screenUv.x - 0.5) * 2.8, screenUv.y * 2.5 - t * 1.05);
-      float warp = fbm(sp * 1.15 + vec2(0.0, -t * 0.65));
-      float smokeA = fbm(sp * 1.85 + vec2(warp * 1.35, -t * 0.85));
-      float smokeB = fbm(sp * 2.55 - vec2(warp * 1.1, t * 0.6));
-      float ribbonX = (screenUv.x - 0.54) - sin(screenUv.y * 3.8 - uTime * 0.24) * 0.12;
-      float plumeMask = exp(-ribbonX * ribbonX * 14.0) * smoothstep(0.14, 0.48, screenUv.y) * smoothstep(0.98, 0.58, screenUv.y);
-      float smoke = smoothstep(0.45, 0.88, smokeA * 0.62 + smokeB * 0.38) * plumeMask;
-      col += uFogColor * smoke * 0.22;
+      float ribbon1 = exp(-pow(abs(sp.x - sway1 - (warp - 0.5) * 0.55), 2.0) * 28.0);
+      float ribbon2 = exp(-pow(abs(sp.x - 0.24 + sway1 * 0.7 - (warp - 0.5) * 0.72), 2.0) * 14.0) * 0.58;
+      float wispDetail = smoothstep(0.28, 0.86, fbm(vec2(sp.x * 2.8 + warp * 1.2, sp.y * 2.4 - t * 2.0)));
 
-      // Subtle low horizon mist hugging slate
-      float mist = fbm(vec2(screenUv.x * 3.2 + uTime * 0.035, screenUv.y * 5.2));
-      float floorMist = smoothstep(0.32, 0.0, screenUv.y) * smoothstep(0.35, 0.85, mist);
-      col += uFogColor * floorMist * 0.075;
+      float heightFade = smoothstep(0.06, 0.34, screenUv.y) * smoothstep(1.02, 0.62, screenUv.y);
+      float plume1 = (ribbon1 + ribbon2 * wispDetail) * heightFade;
+
+      // Secondary airy curl drifting softly across the cap silhouette
+      vec2 sp2 = vec2((screenUv.x - 0.54) * 3.2, (screenUv.y - 0.52) * 2.8 - t * 0.9);
+      float curl = smoothstep(0.50, 0.90, fbm(sp2 * 1.9 + vec2(warp * 1.3, -t))) * exp(-dot(sp2 * vec2(1.4, 0.9), sp2 * vec2(1.4, 0.9)) * 2.2);
+
+      col += uFogColor * (plume1 * 0.24 + curl * 0.14);
 
       return col;
     }
 
-    vec3 renderSlateFloor(vec3 ro, vec3 rd, float tFloor, vec3 keyDir, vec3 rimDir) {
-      vec3 p = ro + rd * tFloor;
-      float distFromOrigin = length(p.xz);
-      float fade = exp(-distFromOrigin * 0.19);
+    // Photorealistic wet volcanic basalt slate slab with puddles, droplets & amber caustics
+    vec3 renderSlateSlab(vec3 p, vec3 rd, vec3 keyDir, vec3 rimDir) {
+      vec3 v = -rd;
+      float rockCoarse = fbm5(p.xz * 2.8 + vec2(1.2, -2.4));
+      float rockFine = fbm(p.xz * 12.5 + vec2(-3.1, 1.8));
+      float micro = noise2(p.xz * 48.0);
 
-      float roughNoise = fbm(p.xz * 2.5 + vec2(1.7, -3.1));
-      float microNoise = noise2(p.xz * 24.0);
-      float wetMask = smoothstep(0.44, 0.64, fbm(p.xz * 1.45 + vec2(-2.2, 4.0)));
+      // Irregular glossy wet water puddles across the stone
+      float puddleRaw = fbm(p.xz * 1.65 + vec2(-1.6, 2.2));
+      float wetMask = smoothstep(0.47, 0.54, puddleRaw);
 
-      float hx = fbm((p.xz + vec2(0.015, 0.0)) * 2.5 + vec2(1.7, -3.1)) - roughNoise;
-      float hz = fbm((p.xz + vec2(0.0, 0.015)) * 2.5 + vec2(1.7, -3.1)) - roughNoise;
-      vec3 n = normalize(vec3(-hx * mix(2.4, 0.30, wetMask), 1.0, -hz * mix(2.4, 0.30, wetMask)));
+      // Tiny crisp glistening water droplets clustered on dry slate margins
+      vec2 dropGrid = p.xz * 9.5;
+      vec2 dropCell = floor(dropGrid);
+      vec2 dropF = fract(dropGrid) - 0.5;
+      float dropRand = hash21(dropCell);
+      vec2 dropOffset = (vec2(hash21(dropCell + 1.3), hash21(dropCell + 7.1)) - 0.5) * 0.45;
+      float dropDist = length(dropF - dropOffset);
+      float dropMask = smoothstep(0.14, 0.04, dropDist) * step(0.84, dropRand) * (1.0 - wetMask * 0.65);
 
-      vec3 baseAlbedo = mix(vec3(0.022, 0.020, 0.019), vec3(0.044, 0.040, 0.036), roughNoise) * (0.9 + 0.2 * microNoise);
-      baseAlbedo *= mix(1.0, 0.42, wetMask);
+      // Multi-scale stone surface normal perturbation (smooth inside wet puddles!)
+      float eps = 0.012;
+      float hx = fbm5((p.xz + vec2(eps, 0.0)) * 2.8 + vec2(1.2, -2.4)) - rockCoarse;
+      float hz = fbm5((p.xz + vec2(0.0, eps)) * 2.8 + vec2(1.2, -2.4)) - rockCoarse;
+      float fx = fbm((p.xz + vec2(0.004, 0.0)) * 12.5 + vec2(-3.1, 1.8)) - rockFine;
+      float fz = fbm((p.xz + vec2(0.0, 0.004)) * 12.5 + vec2(-3.1, 1.8)) - rockFine;
 
-      // Contact AO right underneath crystal block
-      vec2 foot = abs(p.xz) - vec2(0.84, 0.44);
+      // Determine whether shading top surface vs fractured front/side cliff edge
+      bool isTop = (p.y > -1.03);
+      vec3 n = isTop
+        ? normalize(vec3(
+            -(hx * 3.8 + fx * 1.8) * mix(1.0, 0.08, wetMask),
+            1.0,
+            -(hz * 3.8 + fz * 1.8) * mix(1.0, 0.08, wetMask)
+          ))
+        : normalize(vec3(p.x * 0.15, 0.25 + (rockFine - 0.5) * 0.8, sign(p.z) + (rockCoarse - 0.5) * 0.9));
+
+      // Droplet dome normal for crisp glistening white specular highlights
+      if (isTop && dropMask > 0.01) {
+        vec2 dn = (dropF - dropOffset) / 0.12;
+        n = normalize(mix(n, normalize(vec3(dn.x, 1.2, dn.y)), dropMask * 0.9));
+      }
+
+      // Authentic charcoal volcanic basalt albedo
+      vec3 dryAlbedo = mix(vec3(0.022, 0.022, 0.023), vec3(0.064, 0.062, 0.060), rockCoarse * 0.65 + rockFine * 0.35) * (0.85 + 0.30 * micro);
+      vec3 baseAlbedo = mix(dryAlbedo, dryAlbedo * 0.32, wetMask);
+
+      // Razor-tight dark contact ambient occlusion directly beneath the heavy glass punt
+      vec2 foot = abs(p.xz) - vec2(0.84, 0.43);
       float footDist = length(max(foot, 0.0)) + min(max(foot.x, foot.y), 0.0);
-      float ao = mix(0.14, 1.0, smoothstep(-0.08, 0.52, footDist));
+      float ao = isTop ? mix(0.09, 1.0, smoothstep(-0.08, 0.34, footDist)) : 0.72;
 
-      vec2 shadowOffset = keyDir.xz * -1.05;
-      vec2 sFoot = abs(p.xz - shadowOffset * 0.44) - vec2(0.85, 0.48);
-      float shadow = smoothstep(0.0, 1.0, length(max(sFoot, 0.0)));
+      // Soft cast shadow directed right-rear away from key light
+      vec2 sFoot = abs(p.xz - vec2(0.32, -0.06)) - vec2(0.84, 0.42);
+      float shadow = isTop ? smoothstep(-0.05, 0.72, length(max(sFoot, 0.0))) : 1.0;
 
+      // Crisp stone & wet mirror puddle lighting
       float diffK = max(dot(n, keyDir), 0.0);
       float diffR = max(dot(n, rimDir), 0.0);
-      vec3 v = -rd;
       vec3 hK = normalize(keyDir + v);
       vec3 hR = normalize(rimDir + v);
-      float specPow = mix(24.0, 140.0, wetMask);
-      float specK = safePow(max(dot(n, hK), 0.0), specPow) * mix(0.12, 0.85, wetMask);
-      float specR = safePow(max(dot(n, hR), 0.0), specPow * 0.7) * mix(0.08, 0.52, wetMask);
+      float specPow = mix(22.0, 220.0, max(wetMask, dropMask));
+      float specK = safePow(max(dot(n, hK), 0.0), specPow) * mix(0.16, 1.35, max(wetMask, dropMask));
+      float specR = safePow(max(dot(n, hR), 0.0), specPow * 0.8) * mix(0.10, 0.95, max(wetMask, dropMask));
 
-      // Golden refractive caustic bands projected across wet basalt
-      vec2 causticDir = normalize(-keyDir.xz + vec2(0.0001));
-      float causticProj = dot(p.xz, causticDir);
-      float causticLat = abs(dot(p.xz, vec2(-causticDir.y, causticDir.x)));
-      float cWave = fbm(p.xz * 4.5 + vec2(uTime * 0.08, -uTime * 0.05));
-      float cRib = safePow(smoothstep(0.24, 0.88, sin(cWave * 16.0 + causticProj * 5.2) * 0.5 + 0.5), 2.4);
-      float cEnvelope = smoothstep(0.28, 0.90, causticProj) * exp(-(causticProj - 1.15) * (causticProj - 1.15) * 1.15) * exp(-causticLat * causticLat * 1.65);
-      vec3 caustic = vec3(1.0, 0.56, 0.16) * cEnvelope * (0.65 + 1.05 * cRib) * (0.55 + 0.45 * wetMask);
+      // Mirror-like dark reflection on wet basalt puddles
+      vec3 envRefl = sampleStudioEnv(reflect(rd, n)) * mix(0.025, 0.56, max(wetMask, dropMask)) * safePow(1.0 - max(dot(n, v), 0.0), 2.2);
 
-      float underGlow = exp(-max(footDist, 0.0) * 3.4) * smoothstep(-0.35, 0.15, footDist);
-      caustic += vec3(0.95, 0.50, 0.14) * underGlow * 0.58;
+      // Focused warm cognac-amber caustic refraction right beside lower-right bottle corner
+      vec3 caustic = vec3(0.0);
+      if (isTop) {
+        vec2 cOffset = p.xz - vec2(0.68, 0.24);
+        float cEnv = exp(-dot(cOffset * vec2(1.05, 1.95), cOffset * vec2(1.05, 1.95)) * 2.1);
+        float cRipple = smoothstep(0.22, 0.92, fbm(p.xz * 7.5 + vec2(uTime * 0.05, -uTime * 0.04)));
+        caustic += vec3(1.0, 0.52, 0.14) * cEnv * (0.45 + 0.95 * cRipple) * (0.45 + 0.55 * wetMask) * 0.92;
 
-      vec3 reflDir = reflect(rd, n);
-      vec3 envRefl = sampleStudioEnv(reflDir) * mix(0.05, 0.44, wetMask) * safePow(1.0 - max(dot(n, v), 0.0), 2.4);
+        // Subtle warm bounce tight under left-front glass wall
+        vec2 cL = p.xz - vec2(-0.56, 0.42);
+        caustic += vec3(0.95, 0.58, 0.22) * exp(-dot(cL * vec2(1.5, 2.8), cL * vec2(1.5, 2.8)) * 5.2) * 0.36;
 
-      vec3 col = baseAlbedo * (uFillColor * 0.8 + uKeyColor * diffK * (0.35 + 0.65 * shadow) + uRimColor * diffR * 0.25) * ao;
-      col += (uKeyColor * specK + uRimColor * specR) * (0.45 + 0.55 * shadow) * ao;
-      col += envRefl * ao;
-      col += caustic * 0.92;
+        // Razor-fine bright golden rim line hugging contact base of front glass
+        float edgeGlow = exp(-pow(max(footDist, 0.0), 2.0) * 140.0) * step(-0.02, footDist);
+        caustic += vec3(1.0, 0.72, 0.32) * edgeGlow * 0.42;
+      }
 
-      return mix(renderBackground(vUv, rd), col, fade);
+      // Cool subtle white water-droplet sparkle pinpoints
+      vec3 dropSpec = vec3(1.0, 0.96, 0.90) * dropMask * safePow(max(dot(n, hK), 0.0), 96.0) * 1.9;
+
+      vec3 col = baseAlbedo * (uFillColor * 0.85 + mix(vec3(1.0), uKeyColor, 0.22) * diffK * (0.28 + 0.72 * shadow) + uRimColor * diffR * 0.22) * ao;
+      col += (mix(vec3(1.0), uKeyColor, 0.22) * specK + uRimColor * specR) * (0.35 + 0.65 * shadow) * ao;
+      col += envRefl * ao + caustic + dropSpec;
+
+      return col;
+    }
+
+    // Internal multi-bounce amber liquid ray integration matching hero_flacon.jpg
+    vec3 traceLiquidAndBackWall(vec3 entryPos, vec3 refrDir, vec3 keyDir, vec3 rimDir) {
+      vec3 cavMin = vec3(-0.745, -0.68, -0.34);
+      vec3 cavMax = vec3(0.745, 0.60, 0.34);
+      vec2 cav = intersectAABB(entryPos, refrDir, cavMin, cavMax);
+
+      // Default deep dark clear crystal reflection if ray misses liquid cavity (inside thick outer walls!)
+      vec3 backRef = sampleStudioEnv(refrDir);
+
+      if (cav.y <= max(cav.x, 0.0)) {
+        // Thick solid crystal wall: crisp colorless optical edge + faint amber internal bounce!
+        float baseEdge = smoothstep(-0.62, -0.92, entryPos.y);
+        vec3 puntAmber = vec3(0.78, 0.38, 0.08) * baseEdge * 0.34;
+        float wallEdge = exp(-pow(abs(entryPos.x) - 0.74, 2.0) * 38.0);
+        return backRef * 0.68 + puntAmber + vec3(0.95, 0.62, 0.22) * wallEdge * 0.22 * smoothstep(-0.85, 0.45, entryPos.y);
+      }
+
+      float tIn = max(cav.x, 0.0);
+      float tOut = cav.y;
+      vec3 pIn = entryPos + refrDir * tIn;
+      vec3 pOut = entryPos + refrDir * tOut;
+
+      // Dynamic sloshing meniscus surface
+      float menIn = 0.50 + uTilt.x * pIn.x + uTilt.y * pIn.z + sin(pIn.x * 5.2 + uTime * 1.2) * 0.004;
+      float menOut = 0.50 + uTilt.x * pOut.x + uTilt.y * pOut.z + sin(pOut.x * 5.2 + uTime * 1.2) * 0.004;
+      float belowIn = menIn - pIn.y;
+      float belowOut = menOut - pOut.y;
+
+      float liquidLen = 0.0;
+      float meniscusSpec = 0.0;
+      if (belowIn > 0.0 || belowOut > 0.0) {
+        float frac = clamp(
+          (belowIn > 0.0 && belowOut > 0.0)
+            ? 1.0
+            : (belowIn > 0.0
+                ? belowIn / max(belowIn - belowOut, 0.001)
+                : belowOut / max(belowOut - belowIn, 0.001)),
+          0.0,
+          1.0
+        );
+        liquidLen = (tOut - tIn) * frac;
+
+        // Razor-thin glossy golden-amber meniscus rim line (never a chunky white bar!)
+        float mEdge = min(abs(belowIn), abs(belowOut));
+        meniscusSpec = exp(-mEdge * mEdge * 18000.0) * 1.45;
+      }
+
+      // Rich deep espresso-cognac Beer-Lambert absorption
+      vec3 transmittance = exp(-uAbsorption * liquidLen * 1.38);
+
+      // Fiery cognac-honey internal side reflections along the rounded liquid walls!
+      float leftGlow = smoothstep(-0.35, -0.74, pOut.x) + smoothstep(-0.42, -0.75, pIn.x) * 0.85;
+      float rightGlow = smoothstep(0.38, 0.74, pOut.x) * 0.85 + smoothstep(0.46, 0.75, pIn.x) * 0.75;
+      float botGlow = smoothstep(-0.36, -0.68, pOut.y) * 0.9;
+      float cornerFire = clamp(leftGlow * 0.92 + rightGlow * 0.78 + botGlow * 0.55, 0.0, 1.5);
+
+      // Subtle dark espresso-mahogany heart contrasting brightly with fiery golden corners
+      vec3 centerRich = vec3(0.16, 0.045, 0.004) * smoothstep(0.0, 0.65, liquidLen);
+      vec3 honeyScatter = vec3(1.0, 0.48, 0.07) * cornerFire * smoothstep(0.02, 0.35, liquidLen) * (0.48 + 0.52 * safePow(max(dot(refrDir, -keyDir), 0.0), 1.6));
+
+      // Backlit vertical glass wall strip reflected through the liquid
+      vec3 transmitted = backRef * transmittance * 0.95 + centerRich + honeyScatter;
+
+      // Internal clear glass bottom reflection right above the 19mm thick crystal punt
+      float bottomBounce = exp(-pow(pOut.y + 0.68, 2.0) * 120.0) * smoothstep(0.0, 0.5, liquidLen);
+      transmitted += vec3(1.0, 0.64, 0.20) * bottomBounce * 0.72;
+
+      // Subtle optical curved glass dip-tube emerging through the cognac liquid
+      if (liquidLen > 0.01) {
+        float minTube = 1.0;
+        for (int s = 0; s < 10; s++) {
+          float tt = mix(tIn, tOut, float(s) / 9.0);
+          minTube = min(minTube, distToDipTube(entryPos + refrDir * tt));
+        }
+        if (minTube < 0.006) {
+          float tubeMask = smoothstep(0.006, -0.004, minTube);
+          vec3 tubeCol = vec3(0.92, 0.66, 0.34) * (0.28 + 0.52 * transmittance);
+          transmitted = mix(transmitted, tubeCol, tubeMask * 0.44);
+        }
+      }
+
+      // Razor-thin amber-gold meniscus glint
+      transmitted += vec3(1.0, 0.78, 0.38) * meniscusSpec * 0.72;
+
+      return transmitted;
     }
 
     void main() {
@@ -489,35 +629,48 @@
 
       vec3 col = renderBackground(uv, rd);
 
-      float floorY = -0.96;
-      float tFloor = (rd.y < -0.001) ? (floorY - ro.y) / rd.y : -1.0;
-      if (tFloor > 0.0) {
-        col = renderSlateFloor(ro, rd, tFloor, keyDir, rimDir);
+      // March sculpted 3D volcanic basalt slate slab first
+      vec2 slabBB = intersectAABB(ro, rd, vec3(-3.3, -1.48, -1.9), vec3(3.3, -0.88, 1.9));
+      float tSlabHit = 999.0;
+      if (slabBB.y > max(slabBB.x, 0.0)) {
+        float ts = max(slabBB.x, 0.0);
+        for (int i = 0; i < 42; i++) {
+          vec3 sp = ro + rd * ts;
+          float ds = sdSlateSlab(sp);
+          if (ds < 0.004) {
+            tSlabHit = ts;
+            col = renderSlateSlab(sp, rd, keyDir, rimDir);
+            break;
+          }
+          ts += max(ds * 0.85, 0.01);
+          if (ts > slabBB.y) break;
+        }
       }
 
-      float liftY = uCapLift * 0.62;
+      // March architectural perfume flacon + cap
+      float liftY = uCapLift * 0.64;
       vec2 bb = intersectAABB(
         ro,
         rd,
-        vec3(-1.05, -1.00, -0.62),
-        vec3(1.05, 1.72 + liftY, 0.62)
+        vec3(-1.05, -0.98, -0.62),
+        vec3(1.05, 1.80 + liftY, 0.62)
       );
 
       if (bb.y > max(bb.x, 0.0)) {
         float t = max(bb.x, 0.0);
-        float tMax = bb.y;
+        float tMax = min(bb.y, tSlabHit);
         float hitMat = -1.0;
         vec3 hitPos = vec3(0.0);
 
-        for (int i = 0; i < 68; i++) {
+        for (int i = 0; i < 72; i++) {
           vec3 pos = ro + rd * t;
           vec2 d = mapBottle(pos);
-          if (d.x < 0.0017) {
+          if (d.x < 0.0014) {
             hitMat = d.y;
             hitPos = pos;
             break;
           }
-          t += max(d.x * 0.90, 0.002);
+          t += max(d.x * 0.88, 0.0018);
           if (t > tMax) break;
         }
 
@@ -527,207 +680,137 @@
           float ndv = clamp(dot(n, v), 0.0, 1.0);
 
           if (hitMat == 1.0) {
-            // HIGH-CONTRAST OPTICAL FLINT CRYSTAL + DEEP COGNAC-AMBER LIQUID
-            float fresnel = 0.032 + 0.968 * safePow(1.0 - ndv, 4.8);
+            // CLEAR OPTICAL FLINT CRYSTAL + MULTI-BOUNCE COGNAC LIQUID
+            float fresnel = 0.042 + 0.958 * safePow(1.0 - ndv, 4.4);
             vec3 reflDir = reflect(rd, n);
             vec3 reflCol = sampleStudioEnv(reflDir);
 
-            vec3 refrR = refract(rd, n, 1.0 / 1.495);
+            // Chromatic RGB dispersion through optical flint glass
+            vec3 refrR = refract(rd, n, 1.0 / 1.500);
             vec3 refrG = refract(rd, n, 1.0 / 1.520);
-            vec3 refrB = refract(rd, n, 1.0 / 1.548);
+            vec3 refrB = refract(rd, n, 1.0 / 1.545);
             if (length(refrG) < 0.01) refrG = reflDir;
 
-            vec2 outerSpan = intersectAABB(
-              hitPos - n * 0.004,
-              refrG,
-              vec3(-0.88, -0.95, -0.465),
-              vec3(0.88, 0.68, 0.465)
-            );
-            float glassLen = max(outerSpan.y, 0.02);
+            vec3 transmitted;
+            transmitted.r = traceLiquidAndBackWall(hitPos - n * 0.004, refrR, keyDir, rimDir).r;
+            transmitted.g = traceLiquidAndBackWall(hitPos - n * 0.004, refrG, keyDir, rimDir).g;
+            transmitted.b = traceLiquidAndBackWall(hitPos - n * 0.004, refrB, keyDir, rimDir).b;
 
-            vec2 cav = intersectAABB(
-              hitPos - n * 0.004,
-              refrG,
-              vec3(-0.745, -0.695, -0.34),
-              vec3(0.745, 0.56, 0.34)
-            );
+            // Clear thick outer bevel crisp white optical highlights (signature of hero_flacon.jpg!)
+            float cornerCrisp = smoothstep(0.18, 0.56, abs(n.x) * abs(n.z) + abs(n.y) * max(abs(n.x), abs(n.z)));
+            float outerRim = safePow(1.0 - ndv, 3.6);
+            vec3 crystalEdge = mix(vec3(0.95, 0.92, 0.86), uKeyColor, 0.18) * (cornerCrisp * 0.42 + outerRim * 0.34);
 
-            float liquidLen = 0.0;
-            float meniscusGlow = 0.0;
-            if (cav.y > max(cav.x, 0.0)) {
-              float tIn = max(cav.x, 0.0);
-              float tOut = cav.y;
-              vec3 pIn = hitPos + refrG * tIn;
-              vec3 pOut = hitPos + refrG * tOut;
+            // Heavy 19mm optical crystal punt base catches cool white edge + warm amber pool
+            float puntBand = smoothstep(-0.68, -0.94, hitPos.y);
+            vec3 puntGlass = mix(vec3(0.92, 0.88, 0.82) * outerRim * 0.38, vec3(0.96, 0.58, 0.18) * 0.35, smoothstep(0.0, 0.7, abs(hitPos.x) * 0.8));
 
-              float menAtIn = 0.43 + uTilt.x * pIn.x + uTilt.y * pIn.z + sin(pIn.x * 5.0 + uTime * 1.4) * 0.006;
-              float menAtOut = 0.43 + uTilt.x * pOut.x + uTilt.y * pOut.z + sin(pOut.x * 5.0 + uTime * 1.4) * 0.006;
-              float belowIn = menAtIn - pIn.y;
-              float belowOut = menAtOut - pOut.y;
-
-              if (belowIn > 0.0 || belowOut > 0.0) {
-                float frac = clamp(
-                  (belowIn > 0.0 && belowOut > 0.0)
-                    ? 1.0
-                    : (belowIn > 0.0
-                        ? belowIn / max(belowIn - belowOut, 0.001)
-                        : belowOut / max(belowOut - belowIn, 0.001)),
-                  0.0,
-                  1.0
-                );
-                liquidLen = (tOut - tIn) * frac;
-                float menDist = min(abs(belowIn), abs(belowOut));
-                meniscusGlow = exp(-menDist * menDist * 2200.0) * 1.25;
-              }
-            }
-
-            // Deep jewel-toned cognac Beer-Lambert absorption
-            vec3 transmittance = exp(-uAbsorption * liquidLen * 1.48);
-
-            vec3 behindCol;
-            behindCol.r = sampleStudioEnv(refrR).r;
-            behindCol.g = sampleStudioEnv(refrG).g;
-            behindCol.b = sampleStudioEnv(refrB).b;
-
-            // Internal backlit amber glow strongest near liquid edges & toward key/rim light
-            float backScatter = safePow(max(dot(refrG, keyDir), 0.0), 3.0) * 0.75 +
-                                safePow(max(dot(refrG, rimDir), 0.0), 2.4) * 0.65 + 0.09;
-            float edgeTransmit = smoothstep(0.05, 0.45, liquidLen) * exp(-liquidLen * 0.92);
-            vec3 juiceCore = vec3(0.32, 0.095, 0.012) * smoothstep(0.0, 0.6, liquidLen) * (0.35 + 0.65 * backScatter);
-            vec3 juiceGlow = vec3(1.0, 0.46, 0.08) * edgeTransmit * backScatter * 0.95;
-
-            // Heavy thick crystal bottom punt catches warm amber internal bounce
-            float puntFactor = smoothstep(-0.56, -0.94, hitPos.y);
-            vec3 puntGlow = vec3(0.76, 0.36, 0.08) * puntFactor * (0.16 + 0.40 * safePow(1.0 - ndv, 2.4));
-
-            // Clear dark crystal wall shading (dramatic black edges!)
-            vec3 glassTint = exp(-vec3(0.10, 0.08, 0.05) * glassLen * 0.72);
-            vec3 transmitted = behindCol * transmittance * glassTint + juiceCore + juiceGlow + puntGlow;
-
-            float tubeDist = rayDipTube(hitPos - n * 0.004, refrG);
-            if (tubeDist >= 0.0 && liquidLen > 0.01) {
-              float tubeEdge = smoothstep(0.016, 0.005, tubeDist);
-              vec3 tubeCol = vec3(0.86, 0.56, 0.24) * (0.22 + 0.58 * safePow(1.0 - tubeDist / 0.016, 1.8));
-              transmitted = mix(transmitted, tubeCol * (0.32 + 0.68 * transmittance), tubeEdge * 0.45);
-            }
-
-            // Sharp thin optical bevel glints (never milky broad fills)
-            float edgeAngle = abs(n.x) * abs(n.z) + abs(n.y) * max(abs(n.x), abs(n.z));
-            float chamferMask = smoothstep(0.28, 0.56, edgeAngle);
-            vec3 bevelSpark = (uKeyColor * 0.45 + uRimColor * 0.45) * chamferMask * 0.35;
-
+            // Razor-sharp white studio specular glints on glass chamfers
             vec3 hK = normalize(keyDir + v);
             vec3 hR = normalize(rimDir + v);
-            float specK = safePow(max(dot(n, hK), 0.0), 220.0) * 2.8;
-            float specR = safePow(max(dot(n, hR), 0.0), 180.0) * 2.2;
+            float specK = safePow(max(dot(n, hK), 0.0), 260.0) * 3.1;
+            float specR = safePow(max(dot(n, hR), 0.0), 220.0) * 2.5;
 
-            col = mix(transmitted, reflCol, clamp(fresnel * 0.86, 0.0, 0.86));
-            col += vec3(1.0, 0.78, 0.40) * meniscusGlow * 0.72;
-            col += bevelSpark + uKeyColor * specK + uRimColor * specR;
+            col = mix(transmitted, reflCol, clamp(fresnel * 0.88, 0.0, 0.88));
+            col += crystalEdge + puntGlass * puntBand;
+            col += mix(vec3(1.0), uKeyColor, 0.20) * specK + mix(vec3(1.0), uRimColor, 0.20) * specR;
 
           } else if (hitMat == 2.0) {
-            vec2 luv = (hitPos.xy - vec2(0.0, -0.13)) / vec2(1.08, 0.70) + 0.5;
-            bool isFront = hitPos.z > 0.480 && n.z > 0.65;
+            // TACTILE MATTE-BLACK COTTON PLAQUE + THIN GOLD FOIL BORDER
+            vec2 luv = (hitPos.xy - vec2(0.0, -0.06)) / vec2(1.16, 0.77) + 0.5;
+            bool isFront = hitPos.z > 0.486 && n.z > 0.65;
             if (isFront && luv.x >= 0.0 && luv.x <= 1.0 && luv.y >= 0.0 && luv.y <= 1.0) {
               vec3 tex = texture2D(uLabel, vec2(luv.x, 1.0 - luv.y)).rgb;
               float luma = dot(tex, vec3(0.299, 0.587, 0.114));
-              float goldMask = smoothstep(0.20, 0.62, luma);
+              float goldMask = smoothstep(0.22, 0.60, luma);
 
-              float diff = max(dot(n, keyDir), 0.0) * 0.68 + max(dot(n, rimDir), 0.0) * 0.28 + 0.28;
+              float diff = max(dot(n, keyDir), 0.0) * 0.58 + max(dot(n, rimDir), 0.0) * 0.22 + 0.26;
               vec3 hK = normalize(keyDir + v);
               vec3 hR = normalize(rimDir + v);
-              float specFoil = safePow(max(dot(n, hK), 0.0), 34.0) * 1.4 + safePow(max(dot(n, hR), 0.0), 28.0) * 0.85;
-              float paperSpec = safePow(max(dot(n, hK), 0.0), 10.0) * 0.03;
+              float specFoil = safePow(max(dot(n, hK), 0.0), 36.0) * 1.45 + safePow(max(dot(n, hR), 0.0), 28.0) * 0.90;
+              float paperMicro = (noise2(hitPos.xy * 180.0) - 0.5) * 0.025;
 
-              vec3 paperCol = tex * diff + uKeyColor * paperSpec;
-              vec3 foilCol = tex * (0.95 + diff * 0.75) + (uKeyColor * specFoil * 0.6);
+              vec3 paperCol = max(tex + paperMicro, vec3(0.0)) * diff * 0.88;
+              vec3 foilCol = tex * (0.98 + diff * 0.72) + uKeyColor * specFoil * 0.55;
               col = mix(paperCol, foilCol, goldMask);
             } else {
+              // Crisp thin beveled antique-gold bezel rim
               vec3 hK = normalize(keyDir + v);
-              float spec = safePow(max(dot(n, hK), 0.0), 48.0);
-              col = vec3(0.07, 0.055, 0.04) + vec3(0.88, 0.68, 0.36) * (0.28 + spec * 0.85) * smoothstep(0.0, 0.8, 1.0 - abs(n.z));
+              float spec = safePow(max(dot(n, hK), 0.0), 64.0);
+              col = vec3(0.055, 0.045, 0.036) + vec3(0.84, 0.64, 0.34) * (0.24 + spec * 0.75) * smoothstep(0.0, 0.75, 1.0 - abs(n.z));
             }
 
           } else if (hitMat == 3.0 || hitMat == 5.0) {
-            float brush = noise2(vec2(hitPos.y * 125.0, atan(hitPos.z, hitPos.x) * 4.0));
-            vec3 goldBase = mix(vec3(0.54, 0.41, 0.22), vec3(0.86, 0.69, 0.39), brush * 0.55 + 0.25);
+            // AGED SATIN ANTIQUE-BRONZE COLLAR & CHAMPAGNE NOZZLE
+            float brush = noise2(vec2(hitPos.y * 150.0, atan(hitPos.z, hitPos.x) * 4.5));
+            vec3 brassBase = (hitMat == 3.0)
+              ? mix(vec3(0.24, 0.18, 0.105), vec3(0.46, 0.35, 0.20), brush * 0.55 + 0.25)
+              : mix(vec3(0.56, 0.43, 0.24), vec3(0.86, 0.70, 0.40), brush * 0.55 + 0.25);
+
             vec3 envRefl = sampleStudioEnv(reflect(rd, n));
             vec3 hK = normalize(keyDir + v);
             vec3 hR = normalize(rimDir + v);
-            float diff = max(dot(n, keyDir), 0.0) * 0.65 + max(dot(n, rimDir), 0.0) * 0.35 + 0.14;
-            float specK = safePow(max(dot(n, hK), 0.0), 48.0) * 1.45;
-            float specR = safePow(max(dot(n, hR), 0.0), 38.0) * 1.1;
+            float diff = max(dot(n, keyDir), 0.0) * 0.68 + max(dot(n, rimDir), 0.0) * 0.34 + 0.14;
+            float specK = safePow(max(dot(n, hK), 0.0), 54.0) * 1.45;
+            float specR = safePow(max(dot(n, hR), 0.0), 42.0) * 1.1;
 
-            col = goldBase * diff * 0.82 + envRefl * goldBase * 0.88 + uKeyColor * specK * 0.65 + uRimColor * specR * 0.5;
+            col = brassBase * diff * 0.90 + envRefl * brassBase * 0.65 + uKeyColor * specK * 0.58 + uRimColor * specR * 0.45;
             if (hitMat == 5.0) {
-              vec3 np = hitPos - vec3(0.0, 1.06, 0.148);
+              vec3 np = hitPos - vec3(0.0, 1.08, 0.155);
               float orif = length(np.xy);
-              if (hitPos.z > 0.10 && orif < 0.038) {
+              if (hitPos.z > 0.11 && orif < 0.038) {
                 col = mix(vec3(0.02, 0.015, 0.012), vec3(0.76, 0.58, 0.30), smoothstep(0.016, 0.038, orif));
               }
             }
 
           } else if (hitMat == 4.0) {
-            float liftY = uCapLift * 0.62;
-            vec3 cp = hitPos - vec3(0.0, 1.255 + liftY, 0.0);
+            // 48-FLUTE SATIN PATINATED BLACKENED-BRONZE MAGNETIC CAP
+            float liftY = uCapLift * 0.64;
+            vec3 cp = hitPos - vec3(0.0, 1.29 + liftY, 0.0);
             float ang = atan(cp.z, cp.x);
-            float isBottomRing = step(cp.y, -0.352);
+            float isBottomRing = step(cp.y, -0.382);
+            float grain = noise2(vec2(ang * 24.0, cp.y * 90.0));
 
-            vec3 bronzeBase = mix(vec3(0.045, 0.036, 0.028), vec3(0.13, 0.10, 0.068), 0.5 + 0.5 * cos(ang * 44.0));
+            float fluteWave = 0.5 + 0.5 * cos(ang * 48.0);
+            vec3 bronzeBase = mix(vec3(0.028, 0.023, 0.018), vec3(0.115, 0.092, 0.058), fluteWave) * (0.90 + 0.20 * grain);
             if (isBottomRing > 0.5) {
-              bronzeBase = vec3(0.68, 0.52, 0.28);
-            } else if (n.y > 0.75) {
-              float radBrush = sin(length(cp.xz) * 190.0) * 0.5 + 0.5;
-              bronzeBase = mix(vec3(0.05, 0.04, 0.032), vec3(0.13, 0.105, 0.075), radBrush * 0.5);
+              bronzeBase = vec3(0.56, 0.42, 0.23);
+            } else if (n.y > 0.72) {
+              float radBrush = sin(length(cp.xz) * 210.0) * 0.5 + 0.5;
+              bronzeBase = mix(vec3(0.065, 0.052, 0.038), vec3(0.145, 0.118, 0.080), radBrush * 0.45 + grain * 0.35);
             }
 
-            float fresnel = 0.10 + 0.90 * safePow(1.0 - ndv, 3.8);
+            float fresnel = 0.08 + 0.92 * safePow(1.0 - ndv, 3.8);
             vec3 reflCol = sampleStudioEnv(reflect(rd, n));
             vec3 hK = normalize(keyDir + v);
             vec3 hR = normalize(rimDir + v);
             float diff = max(dot(n, keyDir), 0.0) * 0.72 + max(dot(n, rimDir), 0.0) * 0.45 + 0.10;
-            float specK = safePow(max(dot(n, hK), 0.0), 60.0) * 1.5;
-            float specR = safePow(max(dot(n, hR), 0.0), 46.0) * 1.3;
+            float specK = safePow(max(dot(n, hK), 0.0), 42.0) * 1.15;
+            float specR = safePow(max(dot(n, hR), 0.0), 34.0) * 0.95;
 
-            float ridge = safePow(max(cos(ang * 44.0), 0.0), 3.0) * step(abs(cp.y), 0.32);
-            col = bronzeBase * diff + reflCol * (0.16 + fresnel * 0.40) * mix(vec3(0.9, 0.72, 0.45), vec3(1.0), isBottomRing);
-            col += (uKeyColor * specK + uRimColor * specR) * (0.35 + 0.65 * ridge);
+            float ridge = safePow(max(cos(ang * 48.0), 0.0), 2.5) * step(abs(cp.y), 0.35);
+            col = bronzeBase * diff + reflCol * (0.12 + fresnel * 0.32) * mix(vec3(0.86, 0.70, 0.44), vec3(1.0), isBottomRing);
+            col += (uKeyColor * specK + uRimColor * specR) * (0.28 + 0.72 * ridge);
           }
         }
       }
 
+      // Film-style soft shoulder ACES tonemapping
       col = clamp(col * uExposure, 0.0, 20.0);
       col = (col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14);
-      col = safePow(col, 1.0 / 2.2);
-      // Component-wise gamma fix (safePow above is scalar, handle properly)
       col = vec3(
-        safePow(clamp(col.r, 0.0, 1.0), 1.0),
-        safePow(clamp(col.g, 0.0, 1.0), 1.0),
-        safePow(clamp(col.b, 0.0, 1.0), 1.0)
+        safePow(clamp(col.r, 0.0, 1.0), 1.0 / 2.2),
+        safePow(clamp(col.g, 0.0, 1.0), 1.0 / 2.2),
+        safePow(clamp(col.b, 0.0, 1.0), 1.0 / 2.2)
       );
 
-      float grain = (hash21(gl_FragCoord.xy + fract(uTime * 0.37) * 100.0) - 0.5) * 0.016;
+      // Subtle Hasselblad medium-format organic grain
+      float grain = (hash21(gl_FragCoord.xy + fract(uTime * 0.37) * 100.0) - 0.5) * 0.017;
       col += grain;
 
       gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
     }
   `;
-
-  // Clean vector gamma patch before compile
-  const FRAG_FIXED = FRAG_SRC.replace(
-    `col = safePow(col, 1.0 / 2.2);
-      // Component-wise gamma fix (safePow above is scalar, handle properly)
-      col = vec3(
-        safePow(clamp(col.r, 0.0, 1.0), 1.0),
-        safePow(clamp(col.g, 0.0, 1.0), 1.0),
-        safePow(clamp(col.b, 0.0, 1.0), 1.0)
-      );`,
-    `col = vec3(
-        safePow(clamp(col.r, 0.0, 1.0), 1.0 / 2.2),
-        safePow(clamp(col.g, 0.0, 1.0), 1.0 / 2.2),
-        safePow(clamp(col.b, 0.0, 1.0), 1.0 / 2.2)
-      );`
-  );
 
   function compileShader(gl, type, src) {
     const s = gl.createShader(type);
@@ -749,12 +832,12 @@
       this.particles = [];
       this.motes = [];
 
-      // Wide cinematic 45mm editorial framing (full cap, base, wet slate & caustics clear of UI)
-      this.yaw = -0.32;
-      this.pitch = 0.16;
-      this.distance = 7.75;
-      this.targetY = 0.28;
-      this.fov = 1.72;
+      // Cinematic 50mm Hasselblad portrait framing matching Campaign Study 1
+      this.yaw = -0.34;
+      this.pitch = 0.14;
+      this.distance = 7.45;
+      this.targetY = 0.20;
+      this.fov = 1.78;
 
       this.targetYaw = this.yaw;
       this.targetPitch = this.pitch;
@@ -813,14 +896,14 @@
 
     initMotes() {
       this.motes = [];
-      for (let i = 0; i < 48; i++) {
+      for (let i = 0; i < 40; i++) {
         this.motes.push({
           x: Math.random(),
           y: Math.random(),
-          vx: (Math.random() - 0.5) * 0.008,
-          vy: -0.004 - Math.random() * 0.008,
-          r: 0.7 + Math.random() * 1.9,
-          a: 0.12 + Math.random() * 0.34,
+          vx: (Math.random() - 0.5) * 0.007,
+          vy: -0.003 - Math.random() * 0.007,
+          r: 0.6 + Math.random() * 1.6,
+          a: 0.08 + Math.random() * 0.24,
           phase: Math.random() * Math.PI * 2,
         });
       }
@@ -835,7 +918,6 @@
             const wasVisible = this.visible;
             this.visible = entry.isIntersecting;
             if (this.visible && !wasVisible) {
-              // Reset clock cleanly so resume never computes huge dt
               this.lastTime = performance.now();
               this.resize();
               if (!this.rafId && !this.destroyed) {
@@ -861,7 +943,7 @@
       }
 
       const vs = compileShader(gl, gl.VERTEX_SHADER, VERT_SRC);
-      const fs = compileShader(gl, gl.FRAGMENT_SHADER, FRAG_FIXED);
+      const fs = compileShader(gl, gl.FRAGMENT_SHADER, FRAG_SRC);
       if (!vs || !fs) {
         this.webglOk = false;
         return;
@@ -925,25 +1007,25 @@
     setCameraPreset(preset) {
       this.lastInteraction = performance.now();
       if (preset === 'hero') {
-        this.targetYaw = -0.32;
-        this.targetPitch = 0.16;
-        this.targetDistance = 7.75;
-        this.targetTargetY = 0.28;
+        this.targetYaw = -0.34;
+        this.targetPitch = 0.14;
+        this.targetDistance = 7.45;
+        this.targetTargetY = 0.20;
       } else if (preset === 'profile') {
         this.targetYaw = 1.24;
         this.targetPitch = 0.12;
-        this.targetDistance = 7.35;
-        this.targetTargetY = 0.28;
+        this.targetDistance = 7.15;
+        this.targetTargetY = 0.22;
       } else if (preset === 'crown') {
         this.targetYaw = 0.44;
-        this.targetPitch = 0.48;
-        this.targetDistance = 5.45;
-        this.targetTargetY = 0.62;
+        this.targetPitch = 0.44;
+        this.targetDistance = 5.25;
+        this.targetTargetY = 0.68;
       } else if (preset === 'back') {
         this.targetYaw = 2.86;
         this.targetPitch = 0.14;
-        this.targetDistance = 7.55;
-        this.targetTargetY = 0.26;
+        this.targetDistance = 7.35;
+        this.targetTargetY = 0.20;
       }
     }
 
@@ -958,15 +1040,12 @@
       const fz = -camZ;
       const fl = Math.hypot(fx, fy, fz) || 1;
       const forward = [fx / fl, fy / fl, fz / fl];
-      // right = normalize(cross(forward, up(0,1,0)))
       let rx = -forward[2];
-      let ry = 0;
       let rz = forward[0];
       const rl = Math.hypot(rx, rz) || 1;
       rx /= rl;
       rz /= rl;
-      const right = [rx, ry, rz];
-      // up = cross(right, forward)
+      const right = [rx, 0, rz];
       const up = [
         right[1] * forward[2] - right[2] * forward[1],
         right[2] * forward[0] - right[0] * forward[2],
@@ -988,9 +1067,7 @@
       const w = this.mistCanvas.width;
       const h = this.mistCanvas.height;
       const m = Math.min(w, h);
-      const px = (x / z) * this.fov;
-      const py = (y / z) * this.fov;
-      return [0.5 * w + px * m, 0.5 * h - py * m];
+      return [0.5 * w + (x / z) * this.fov * m, 0.5 * h - (y / z) * this.fov * m];
     }
 
     triggerSpray() {
@@ -1000,8 +1077,8 @@
       this.targetCapLift = 1.0;
       this.targetYaw = -0.50;
       this.targetPitch = 0.15;
-      this.targetDistance = 7.85;
-      this.targetTargetY = 0.52;
+      this.targetDistance = 7.65;
+      this.targetTargetY = 0.48;
       this.lastInteraction = performance.now();
     }
 
@@ -1009,23 +1086,23 @@
       if (!this.mistCanvas) return;
       const w = this.mistCanvas.width;
       const h = this.mistCanvas.height;
-      const proj = this.projectPoint([0.0, 1.06, 0.16]) || [w * 0.51, h * 0.34];
+      const proj = this.projectPoint([0.0, 1.08, 0.16]) || [w * 0.51, h * 0.34];
       const originX = proj[0];
       const originY = proj[1];
       const scale = w / 1280;
       for (let i = 0; i < 190; i++) {
         const angle = -0.18 + (Math.random() - 0.5) * 0.62;
-        const speed = (220 + Math.random() * 560) * scale;
+        const speed = (220 + Math.random() * 540) * scale;
         this.particles.push({
           x: originX,
           y: originY,
           vx: Math.cos(angle) * speed * (0.65 + Math.random() * 0.55),
           vy: Math.sin(angle) * speed - (25 + Math.random() * 65) * scale,
           r: (7 + Math.random() * 30) * scale,
-          alpha: 0.14 + Math.random() * 0.30,
+          alpha: 0.14 + Math.random() * 0.28,
           life: 0,
           maxLife: 1.25 + Math.random() * 1.55,
-          gold: Math.random() > 0.28,
+          gold: Math.random() > 0.38,
         });
       }
     }
@@ -1049,7 +1126,7 @@
         this.lastInteraction = performance.now();
 
         this.targetYaw -= dx * 0.0085;
-        this.targetPitch = Math.max(-0.04, Math.min(0.84, this.targetPitch + dy * 0.0055));
+        this.targetPitch = Math.max(-0.02, Math.min(0.84, this.targetPitch + dy * 0.0055));
 
         this.tiltVel[0] += Math.max(-0.8, Math.min(0.8, dx * 0.015));
         this.tiltVel[1] += Math.max(-0.6, Math.min(0.6, dy * 0.01));
@@ -1110,8 +1187,8 @@
         const alpha = m.a * twinkle;
         ctx.fillStyle =
           this.moodKey === 'twilight'
-            ? `rgba(196, 214, 240, ${alpha})`
-            : `rgba(238, 204, 142, ${alpha})`;
+            ? `rgba(206, 222, 244, ${alpha})`
+            : `rgba(242, 214, 162, ${alpha})`;
         ctx.beginPath();
         ctx.arc(m.x * w, m.y * h, m.r, 0, Math.PI * 2);
         ctx.fill();
@@ -1136,12 +1213,12 @@
           const a = p.alpha * env;
           const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
           if (p.gold) {
-            grad.addColorStop(0, `rgba(252, 232, 186, ${a})`);
-            grad.addColorStop(0.45, `rgba(220, 174, 102, ${a * 0.42})`);
+            grad.addColorStop(0, `rgba(252, 236, 198, ${a})`);
+            grad.addColorStop(0.45, `rgba(220, 178, 112, ${a * 0.40})`);
             grad.addColorStop(1, 'rgba(214, 170, 102, 0)');
           } else {
-            grad.addColorStop(0, `rgba(246, 242, 234, ${a * 0.90})`);
-            grad.addColorStop(1, 'rgba(240, 236, 228, 0)');
+            grad.addColorStop(0, `rgba(246, 244, 240, ${a * 0.90})`);
+            grad.addColorStop(1, 'rgba(240, 238, 234, 0)');
           }
           ctx.fillStyle = grad;
           ctx.beginPath();
@@ -1175,8 +1252,8 @@
       const elapsed = (now - this.startTime) * 0.001;
 
       const idleSec = (now - this.lastInteraction) * 0.001;
-      if (this.autoOrbit && !this.dragging && this.sprayPhase === 'idle' && idleSec > 2.8) {
-        this.targetYaw += dt * 0.12;
+      if (this.autoOrbit && !this.dragging && this.sprayPhase === 'idle' && idleSec > 3.2) {
+        this.targetYaw += dt * 0.11;
       }
 
       if (this.sprayPhase === 'lifting') {
@@ -1198,9 +1275,9 @@
         this.sprayTimer += dt;
         if (this.sprayTimer > 0.85) {
           this.sprayPhase = 'idle';
-          this.targetYaw = -0.32;
-          this.targetDistance = 7.75;
-          this.targetTargetY = 0.28;
+          this.targetYaw = -0.34;
+          this.targetDistance = 7.45;
+          this.targetTargetY = 0.20;
         }
       }
 
@@ -1235,7 +1312,7 @@
         gl.viewport(0, 0, this.canvas.width, this.canvas.height);
         gl.useProgram(this.prog);
 
-        const breathPitch = Math.sin(elapsed * 0.42) * 0.008;
+        const breathPitch = Math.sin(elapsed * 0.42) * 0.006;
         const pAngle = this.pitch + breathPitch;
         const camX = Math.sin(this.yaw) * Math.cos(pAngle) * this.distance;
         const camY = Math.sin(pAngle) * this.distance + this.targetY;
